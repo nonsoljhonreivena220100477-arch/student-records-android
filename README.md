@@ -1,4 +1,4 @@
-Team motto: TBD
+Team motto: Time is Gold
 Student Records
 
 A small Android app for managing student records. It supports Create, Read, Update and Delete (CRUD), and the data is saved on the phone, so it survives closing the app.
