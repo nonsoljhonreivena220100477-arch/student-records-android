@@ -2,11 +2,14 @@ package com.reiven.studentrecords.ui.theme
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -23,8 +26,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.reiven.studentrecords.StudentViewModel
 import com.reiven.studentrecords.data.Student
+import com.reiven.studentrecords.util.validateStudent
 
-// Commit 1: feat: add edit-student form fields
+// Commit 2: feat: validate and save edited student through ViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditStudentScreen(
@@ -39,6 +43,8 @@ fun EditStudentScreen(
     var name by remember { mutableStateOf("") }
     var course by remember { mutableStateOf("") }
     var yearText by remember { mutableStateOf("") }
+
+    var error by remember { mutableStateOf<String?>(null) }
 
     // Load the record once and prefill the fields
     LaunchedEffect(studentId) {
@@ -86,11 +92,44 @@ fun EditStudentScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedButton(
-                onClick = { onDone() },
-                modifier = Modifier.fillMaxWidth()
+            // Validation error in red
+            error?.let {
+                Text(text = it, color = MaterialTheme.colorScheme.error)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Cancel")
+                Button(
+                    onClick = {
+                        val message = validateStudent(name, course, yearText)
+                        if (message != null) {
+                            error = message
+                        } else {
+                            student?.let {
+                                viewModel.updateStudent(
+                                    it.copy(
+                                        name = name.trim(),
+                                        course = course.trim(),
+                                        yearLevel = yearText.trim().toInt()
+                                    )
+                                )
+                            }
+                            onDone()
+                        }
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Save")
+                }
+
+                OutlinedButton(
+                    onClick = { onDone() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Cancel")
+                }
             }
         }
     }
