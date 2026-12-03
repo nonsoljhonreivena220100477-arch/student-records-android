@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.reiven.studentrecords.StudentViewModel
+import com.reiven.studentrecords.data.Student
+import com.reiven.studentrecords.util.validateStudent
 
 @Composable
 fun AddStudentScreen(
@@ -54,6 +56,28 @@ fun AddStudentScreen(
                 text = it,
                 color = MaterialTheme.colorScheme.error
             )
+        }
+
+        Button(
+            onClick = {
+                val error = validateStudent(name, course, yearText)
+
+                if (error != null) {
+                    errorMessage = error
+                } else {
+                    val student = Student(
+                        name = name,
+                        course = course,
+                        yearLevel = yearText.toInt()
+                    )
+
+                    viewModel.addStudent(student)
+                    onDone()
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Save Student")
         }
 
         OutlinedButton(
