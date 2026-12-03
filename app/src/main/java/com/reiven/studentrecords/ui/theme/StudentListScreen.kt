@@ -17,6 +17,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,6 +40,7 @@ fun StudentListScreen(
     onStudentClick: (Int) -> Unit
 ) {
     val students by viewModel.students.collectAsState()
+    val searchText by viewModel.searchText.collectAsState()
 
     Scaffold(
         topBar = {
@@ -56,19 +58,32 @@ fun StudentListScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            items(students, key = { it.id }) { student ->
-                StudentCard(
-                    student = student,
-                    onClick = { onStudentClick(student.id) }
-                )
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { viewModel.searchText.value = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                label = { Text("Search by name or course") },
+                singleLine = true
+            )
+
+            LazyColumn(
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(students, key = { it.id }) { student ->
+                    StudentCard(
+                        student = student,
+                        onClick = { onStudentClick(student.id) }
+                    )
+                }
             }
         }
     }
